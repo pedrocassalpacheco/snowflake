@@ -1,0 +1,52 @@
+# =============================================================================
+# Snowflake Cortex Analyst Agent - Configuration
+# =============================================================================
+# Two routing modes are supported:
+#   1. "auto"   - Discovers the semantic view schema from Snowflake at startup
+#                 and builds the system prompt dynamically.
+#   2. "static" - Uses the routing_instructions below as-is. No Snowflake call
+#                 at startup. Useful when you want full control over prompts.
+# =============================================================================
+
+snowflake:
+  account: "VUAUUQF-BJB76790"               # Your account identifier
+  user: "ARANGODB"                          # Snowflake username
+  password: "${SNOWFLAKE_PASSWORD}"         # PAT token or password
+  # authenticator: "externalbrowser"        # Uncomment for SSO/browser auth
+  warehouse: "COMPUTE_WH"
+  database: "ECOMMERCE_DB"                  # Default database
+  schema: "ECOMMERCE"                        # Default schema
+  # role: "ANALYST_ROLE"                    # Optional: role to use
+  semantic_view: "ECOMMERCE_DB.ECOMMERCE.ECOMMERCE_SEMANTIC_VIEW"
+
+llm:
+  provider: "openai"                    # "anthropic" or "openai"
+  api_key: "${OPENAI_API_KEY}"          # resolved from env var at runtime
+  model: "gpt-4o"                       # OpenAI GPT-4o
+  temperature: 0.0
+  max_tokens: 4096
+
+routing:
+  mode: "static"                          # "auto" or "static"
+
+  # Only used when mode == "static". Tells the LLM when to call Snowflake.
+  static_instructions: |
+    You have access to a Snowflake database with an e-commerce semantic model.
+    
+    CRITICAL RULE: For ANY question about data, immediately use the query_snowflake tool.
+    DO NOT try to clarify or answer yourself. Let Cortex Analyst handle ambiguity.
+    
+    Questions that MUST use the tool (examples):
+    - "Show me the top products"
+    - "What was our revenue?"
+    - "How many customers do we have?"
+    - "What are the best selling categories?"
+    - Any question mentioning: products, orders, customers, sales, revenue, reviews
+    
+    Questions that should NOT use the tool:
+    - "Hello" or "How are you?"
+    - "What can you do?"
+    - General knowledge questions unrelated to the database
+    
+    Remember: Pass data questions DIRECTLY to the tool without asking for clarification.
+    The tool's AI will handle ambiguous questions and ask for clarification if truly needed.

@@ -1,0 +1,44 @@
+# Example configuration using OpenAI GPT-4 instead of Claude
+# Copy this to config.yaml or use: python main.py --config config-openai.yaml
+
+snowflake:
+  account: "${SNOWFLAKE_ACCOUNT}"
+  user: "${SNOWFLAKE_USER}"
+  password: "${SNOWFLAKE_PASSWORD}"
+  warehouse: "COMPUTE_WH"
+  semantic_view: "ECOMMERCE_DB.ECOMMERCE.ECOMMERCE_SEMANTIC_VIEW"
+
+llm:
+  provider: "openai"
+  api_key: "${OPENAI_API_KEY}"
+  model: "gpt-4o"
+  temperature: 0.0
+  max_tokens: 4096
+
+routing:
+  mode: "auto"
+
+  static_instructions: |
+    You have access to an e-commerce database in Snowflake with the following
+    tables and concepts:
+
+    TABLES:
+    - customers: customer_id, name, email, city, state, segment (Premium/Standard/Budget)
+    - products: product_id, product_name, category, subcategory, brand, unit_price, cost
+    - orders: order_id, customer_id, order_date, status, shipping_method, total_amount
+    - order_items: order_item_id, order_id, product_id, quantity, unit_price, discount_pct
+    - reviews: review_id, order_id, product_id, customer_id, rating (1-5), review_text, review_date
+
+    METRICS AVAILABLE:
+    - total_revenue, total_orders, avg_order_value
+    - total_items_sold, avg_discount
+    - avg_rating, total_reviews, total_customers, total_products
+
+    WHEN TO QUERY SNOWFLAKE:
+    - Questions about orders, revenue, sales, products, customers, reviews
+    - Requests for aggregations, trends, rankings, comparisons on this data
+    - Any question that requires looking up real data from the database
+
+    WHEN NOT TO QUERY SNOWFLAKE:
+    - General knowledge questions
+    - Questions about topics unrelated to e-commerce data
